@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campus 3D Architecture — Main Block & New Block</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Hover Tooltip -->
+    <div id="room-tooltip" class="tooltip hidden">
+      <div class="tooltip-badge" id="tooltip-code">N14</div>
+      <div class="tooltip-body">
+        <div class="tooltip-name" id="tooltip-name">SEMINAR HALL</div>
+        <div class="tooltip-meta" id="tooltip-meta">New Block · First Floor · 22 × 60 ft</div>
+      </div>
+    </div>
+
+    <!-- Top Header & Camera Presets -->
+    <header class="hud-top">
+      <div class="brand-card glass">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18" />
+            <path d="M5 21V7l8-4v18" />
+            <path d="M19 21V11l-6-4" />
+            <path d="M9 9v.01" />
+            <path d="M9 12v.01" />
+            <path d="M9 15v.01" />
+            <path d="M9 18v.01" />
+          </svg>
+        </div>
+        <div>
+          <h1>Campus 3D Architecture</h1>
+          <p class="subtitle">Main Block (3 Floors · 24 Rooms) &amp; New Block (4 Floors · 35 Rooms)</p>
+        </div>
+      </div>
+
+      <div class="camera-bar glass">
+        <button class="cam-btn active" data-cam="overview" title="Full Campus Overview">Campus</button>
+        <button class="cam-btn" data-cam="newBlock" title="Focus New Block">New Block</button>
+        <button class="cam-btn" data-cam="mainBlock" title="Focus Main Block">Main Block</button>
+        <button class="cam-btn" data-cam="flagPlaza" title="Central Flag Plaza & Gardens">Flag Plaza</button>
+        <button class="cam-btn" data-cam="entrance" title="Campus Entrance View">Entrance</button>
+        <button class="cam-btn" data-cam="topDown" title="Architectural Site Plan View">Site Plan</button>
+      </div>
+
+      <div class="env-bar glass">
+        <button class="env-btn active" data-env="day" title="Daylight">☀️ Day</button>
+        <button class="env-btn" data-env="sunset" title="Golden Hour">🌅 Sunset</button>
+        <button class="env-btn" data-env="night" title="Night Illumination">🌙 Night</button>
+      </div>
+    </header>
+
+    <!-- Left Architectural Control Panel -->
+    <aside class="hud-left glass" id="left-panel">
+      <div class="panel-header">
+        <span>Explorer &amp; Controls</span>
+        <button id="toggle-left-panel" class="icon-btn" title="Collapse Panel">◀</button>
+      </div>
+
+      <div class="panel-content">
+        <!-- Search -->
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            id="room-search"
+            placeholder="Search room, code, dept (e.g. N14, Lab, BBA)..."
+            autocomplete="off"
+          />
+          <button id="clear-search" class="clear-btn hidden" title="Clear">×</button>
+        </div>
+        <div id="search-results" class="search-results hidden"></div>
+
+        <!-- Architectural Modes -->
+        <div class="section-block">
+          <div class="section-label">Architectural Cutaway</div>
+          <div class="toggle-grid">
+            <button id="btn-xray" class="mode-btn" title="Make roofs & exterior glass translucent to see interior rooms">
+              <span>🪟</span> X-Ray Interior
+            </button>
+            <button id="btn-roofs" class="mode-btn" title="Remove roofs to view top floor plan">
+              <span>🏠</span> Hide Roofs
+            </button>
+            <button id="btn-labels" class="mode-btn active" title="Toggle 3D floating building & room tags">
+              <span>🏷️</span> 3D Labels
+            </button>
+            <button id="btn-rotate" class="mode-btn" title="Slowly orbit around campus">
+              <span>🔄</span> Auto-Orbit
+            </button>
+            <button id="btn-students" class="mode-btn active" title="Show or hide animated students inside and outside">
+              <span>🚶</span> Students
+            </button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>Exploded Floors</span>
+              <span id="explode-val">0%</span>
+            </div>
+            <input type="range" id="explode-slider" min="0" max="100" value="0" />
+          </div>
+        </div>
+
+        <!-- Floor Selectors -->
+        <div class="section-block">
+          <div class="section-label">New Block (Front · 4 Storeys)</div>
+          <div class="floor-pills" id="new-block-floors">
+            <button class="floor-pill active" data-block="new" data-floor="all">All</button>
+            <button class="floor-pill" data-block="new" data-floor="0">G (8)</button>
+            <button class="floor-pill" data-block="new" data-floor="1">1st (9)</button>
+            <button class="floor-pill" data-block="new" data-floor="2">2nd (9)</button>
+            <button class="floor-pill" data-block="new" data-floor="3">3rd (9)</button>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">Main Block (Back · 3 Storeys)</div>
+          <div class="floor-pills" id="main-block-floors">
+            <button class="floor-pill active" data-block="main" data-floor="all">All</button>
+            <button class="floor-pill" data-block="main" data-floor="0">G (5)</button>
+            <button class="floor-pill" data-block="main" data-floor="1">1st (7)</button>
+            <button class="floor-pill" data-block="main" data-floor="2">2nd (12)</button>
+          </div>
+        </div>
+
+        <!-- Category Legend -->
+        <div class="section-block">
+          <div class="section-label">Space Legend</div>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="dot cat-classroom"></span>Classroom</div>
+            <div class="legend-item"><span class="dot cat-lab"></span>Computer / Sci Lab</div>
+            <div class="legend-item"><span class="dot cat-hall"></span>Hall / Auditorium / Lib</div>
+            <div class="legend-item"><span class="dot cat-department"></span>Department</div>
+            <div class="legend-item"><span class="dot cat-admin"></span>Admin / Office</div>
+            <div class="legend-item"><span class="dot cat-utility"></span>Restroom / Utility</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Room Inspector Card -->
+    <aside class="hud-right glass hidden" id="inspector-panel">
+      <div class="inspector-header">
+        <div>
+          <span class="inspector-code" id="insp-code">N14</span>
+          <span class="inspector-cat" id="insp-cat">Hall</span>
+        </div>
+        <button id="close-inspector" class="icon-btn" title="Close">×</button>
+      </div>
+      <h2 id="insp-name">SEMINAR HALL</h2>
+      <div class="inspector-grid">
+        <div class="insp-stat">
+          <label>Building</label>
+          <span id="insp-block">New Block</span>
+        </div>
+        <div class="insp-stat">
+          <label>Floor</label>
+          <span id="insp-floor">First Floor</span>
+        </div>
+        <div class="insp-stat">
+          <label>Dimensions</label>
+          <span id="insp-dims">22 × 60 ft</span>
+        </div>
+        <div class="insp-stat">
+          <label>Floor Area</label>
+          <span id="insp-area">1,320 sq.ft</span>
+        </div>
+        <div class="insp-stat full">
+          <label>Wing / Location</label>
+          <span id="insp-wing">Right Wing (Next to Central Steps)</span>
+        </div>
+      </div>
+      <div class="floor-room-list-wrap">
+        <div class="section-label" id="insp-floor-rooms-title">Rooms on This Floor</div>
+        <div id="insp-floor-rooms" class="floor-room-list"></div>
+      </div>
+    </aside>
+
+    <!-- Bottom Controls Hint -->
+    <footer class="hud-bottom glass">
+      <span>🖱️ <b>Left-Drag</b> Orbit</span>
+      <span>•</span>
+      <span>🔍 <b>Scroll</b> Zoom</span>
+      <span>•</span>
+      <span>✋ <b>Right-Drag</b> Pan</span>
+      <span>•</span>
+      <span>👆 <b>Click Any Room</b> to Inspect Floor Plan</span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
