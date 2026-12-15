@@ -15,15 +15,15 @@ export function buildCampusSite(scene) {
 
   // 1. Ground Terrain & Outer Surrounds
   const outerGround = new THREE.Mesh(
-    new THREE.PlaneGeometry(420, 420),
+    new THREE.PlaneGeometry(620, 620),
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95 })
   );
   outerGround.rotation.x = -Math.PI / 2;
-  outerGround.position.y = -0.15;
+  outerGround.position.set(0, -0.15, 40);
   outerGround.receiveShadow = true;
   siteGroup.add(outerGround);
 
-  // Main Campus Paved Plot
+  // Main Campus Paved Plot (Academic Zone: Z -66..+66)
   const campusPaverTex = createPaverTexture('#cbd5e1', '#94a3b8', 22, 20);
   const campusBase = new THREE.Mesh(
     new THREE.BoxGeometry(132, 0.3, 132),
@@ -32,6 +32,16 @@ export function buildCampusSite(scene) {
   campusBase.position.set(0, -0.15, 0);
   campusBase.receiveShadow = true;
   siteGroup.add(campusBase);
+
+  // Extended South Campus Plot (Grounds, Approach Road & Front Gate: Z +66..+152)
+  const southPaverTex = createPaverTexture('#cbd5e1', '#94a3b8', 22, 14);
+  const southBase = new THREE.Mesh(
+    new THREE.BoxGeometry(132, 0.3, 86),
+    new THREE.MeshStandardMaterial({ map: southPaverTex, roughness: 0.85, metalness: 0.05 })
+  );
+  southBase.position.set(0, -0.15, 109);
+  southBase.receiveShadow = true;
+  siteGroup.add(southBase);
 
   // 2. Perimeter Boundary Wall (modern concrete + vertical charcoal slats)
   buildPerimeterWall(siteGroup);
@@ -71,6 +81,9 @@ export function buildCampusSite(scene) {
   // Decorative perimeter trees outside wall
   addOuterTrees(siteGroup);
 
+  // 7. Entrance Continuation: Approach Road, West/East Grounds, Front Gate & Outer Main Road
+  buildEntranceContinuation(siteGroup, nightLights, siteLabels);
+
   scene.add(siteGroup);
 
   return {
@@ -87,15 +100,14 @@ function buildPerimeterWall(parent) {
   const capMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.2 });
   const slatMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
 
-  // North, West, East walls
+  // North, West, East & Outer South walls (enclosing both Academic Campus & Grounds)
   const walls = [
     { x: 0, z: -65.5, w: 132, d: 0.8 },
-    { x: -65.5, z: 0, w: 0.8, d: 132 },
-    { x: 65.5, z: 0, w: 0.8, d: 132 },
-    // South wall split around entrance (X = -8, width 16) and road (X = 41, width 11)
-    { x: -41, z: 65.5, w: 50, d: 0.8 },
-    { x: 17.5, z: 65.5, w: 35, d: 0.8 },
-    { x: 56.5, z: 65.5, w: 18, d: 0.8 },
+    { x: -65.5, z: 40, w: 0.8, d: 211 },
+    { x: 65.5, z: 40, w: 0.8, d: 211 },
+    // Outer South perimeter wall at Z = +145.5 split around Front Gate (X = -8, opening 20)
+    { x: -41.75, z: 145.5, w: 47.5, d: 0.8 },
+    { x: 33.75, z: 145.5, w: 63.5, d: 0.8 },
   ];
 
   walls.forEach((cfg) => {
@@ -523,8 +535,8 @@ function createTree(scale = 1, roundCanopy = true) {
 
 function addOuterTrees(parent) {
   const spots = [
-    [-74, -55], [-74, -20], [-74, 15], [-74, 50],
-    [74, -50], [74, -10], [74, 30], [74, 58],
+    [-74, -55], [-74, -20], [-74, 15], [-74, 50], [-74, 90], [-74, 128],
+    [74, -50], [74, -10], [74, 30], [74, 65], [74, 102], [74, 136],
     [-45, -74], [-10, -74], [25, -74], [55, -74],
   ];
   spots.forEach(([x, z], i) => {
@@ -532,5 +544,332 @@ function addOuterTrees(parent) {
     t.position.set(x, -0.15, z);
     parent.add(t);
   });
+}
+
+/* ============================================================================
+   ENTRANCE CONTINUATION: Approach Road, West/East Grounds, Front Gate & Outer Road
+   ============================================================================ */
+function buildEntranceContinuation(parent, nightLights, siteLabels) {
+  const group = new THREE.Group();
+  group.name = 'EntranceContinuation';
+
+  const roadTex = createRoadTexture();
+  roadTex.repeat.set(1, 3.5);
+  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85, metalness: 0.05 });
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+  const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.75 });
+
+  // 1. Central Approach Road (Z = +65.5 to Z = +150, centered at X = -8)
+  const approachLen = 84.5;
+  const approachZ = 107.75;
+  const approachRoad = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.09, approachLen), roadMat);
+  approachRoad.position.set(-8, 0.045, approachZ);
+  approachRoad.receiveShadow = true;
+  group.add(approachRoad);
+
+  // Curbs & Sidewalks flanking the Approach Road
+  [-5.65, 5.65].forEach((dx) => {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, approachLen), curbMat);
+    curb.position.set(-8 + dx, 0.08, approachZ);
+    group.add(curb);
+  });
+  [-7.2, 7.2].forEach((dx) => {
+    const walk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, approachLen), sidewalkMat);
+    walk.position.set(-8 + dx, 0.06, approachZ);
+    walk.receiveShadow = true;
+    group.add(walk);
+  });
+
+  // East Road Connector (links Approach Road X = -8 to Campus Road X = +41 along Z = +68.5)
+  const connLen = 48.5;
+  const connTex = createRoadTexture();
+  connTex.repeat.set(1, 2);
+  const connRoad = new THREE.Mesh(
+    new THREE.BoxGeometry(8.4, 0.085, connLen),
+    new THREE.MeshStandardMaterial({ map: connTex, roughness: 0.85 })
+  );
+  connRoad.rotation.y = Math.PI / 2;
+  connRoad.position.set(16.75, 0.042, 68.5);
+  connRoad.receiveShadow = true;
+  group.add(connRoad);
+
+  // Streetlamps along Approach Road
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+  const bulbMat = new THREE.MeshStandardMaterial({
+    color: 0xfef08a,
+    emissive: 0xfde047,
+    emissiveIntensity: 0.2,
+  });
+
+  for (let z = 78; z <= 138; z += 20) {
+    [-16.1, 0.1].forEach((lx, sideIdx) => {
+      const lamp = new THREE.Group();
+      lamp.position.set(lx, 0, z);
+
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 5.0, 10), poleMat);
+      pole.position.y = 2.5;
+      pole.castShadow = true;
+      lamp.add(pole);
+
+      const dir = sideIdx === 0 ? 1 : -1;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.14), poleMat);
+      arm.position.set(dir * 0.6, 4.95, 0);
+      lamp.add(arm);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.28), bulbMat.clone());
+      head.position.set(dir * 1.1, 4.88, 0);
+      lamp.add(head);
+
+      const pt = new THREE.PointLight(0xfef08a, 0, 18, 1.8);
+      pt.position.set(dir * 1.1, 4.6, 0);
+      lamp.add(pt);
+      nightLights.push({ light: pt, bulb: head.material, maxIntensity: 5.5 });
+
+      group.add(lamp);
+    });
+  }
+
+  siteLabels.push({ text: 'APPROACH ROAD', position: new THREE.Vector3(-8, 2.2, 108), type: 'site' });
+
+  // 2. West Ground (Left Sports & Athletics Field: X = -40, Z = 107)
+  group.add(buildSportsGround({ x: -40, z: 107, w: 46, d: 68, variant: 'football' }));
+  siteLabels.push({ text: 'WEST GROUND', position: new THREE.Vector3(-40, 3.0, 107), type: 'site' });
+
+  // 3. East Ground (Right Multi-Sport & Parade Ground: X = 32, Z = 109)
+  group.add(buildSportsGround({ x: 32, z: 109, w: 60, d: 62, variant: 'multisport' }));
+  siteLabels.push({ text: 'EAST GROUND', position: new THREE.Vector3(32, 3.0, 109), type: 'site' });
+
+  // 4. Grand Outer Front Gate ("Font Gate") at X = -8, Z = 145.5
+  group.add(buildFrontGate(nightLights));
+  siteLabels.push({ text: 'FRONT GATE', position: new THREE.Vector3(-8, 7.6, 145.5), type: 'site' });
+
+  // 5. Outer Main Road (Horizontal E-W Highway at Z = +157)
+  const mainRoadLen = 260;
+  const hwTex = createRoadTexture();
+  hwTex.repeat.set(1, 9);
+  const highway = new THREE.Mesh(
+    new THREE.BoxGeometry(14, 0.09, mainRoadLen),
+    new THREE.MeshStandardMaterial({ map: hwTex, roughness: 0.85, metalness: 0.05 })
+  );
+  highway.rotation.y = Math.PI / 2;
+  highway.position.set(0, 0.045, 157);
+  highway.receiveShadow = true;
+  group.add(highway);
+
+  // Highway curbs
+  [-7.25, 7.25].forEach((dz) => {
+    const hCurb = new THREE.Mesh(new THREE.BoxGeometry(mainRoadLen, 0.16, 0.5), curbMat);
+    hCurb.position.set(0, 0.08, 157 + dz);
+    group.add(hCurb);
+  });
+
+  // Zebra crosswalk at Front Gate entrance
+  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+  for (let x = -13; x <= -3; x += 1.6) {
+    const zebra = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.11, 3.4), stripeMat);
+    zebra.position.set(x, 0.055, 152.2);
+    group.add(zebra);
+  }
+
+  siteLabels.push({ text: 'MAIN ROAD', position: new THREE.Vector3(28, 2.2, 157), type: 'site' });
+
+  parent.add(group);
+}
+
+function buildSportsGround({ x, z, w, d, variant }) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+
+  // Perimeter stone border
+  const curb = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 0.28, d),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.75 })
+  );
+  curb.position.y = 0.14;
+  curb.receiveShadow = true;
+  g.add(curb);
+
+  // Lush Turf Ground
+  const grassTex = createGrassTexture(Math.round(w / 7), Math.round(d / 7));
+  const turf = new THREE.Mesh(
+    new THREE.BoxGeometry(w - 1.2, 0.32, d - 1.2),
+    new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 })
+  );
+  turf.position.y = 0.17;
+  turf.receiveShadow = true;
+  g.add(turf);
+
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+
+  if (variant === 'football') {
+    // Field boundary lines
+    const fw = w - 8;
+    const fd = d - 10;
+    const lines = [
+      { x: 0, z: -fd / 2, w: fw, d: 0.32 },
+      { x: 0, z: fd / 2, w: fw, d: 0.32 },
+      { x: 0, z: 0, w: fw, d: 0.28 }, // Halfway line
+      { x: -fw / 2, z: 0, w: 0.32, d: fd },
+      { x: fw / 2, z: 0, w: 0.32, d: fd },
+    ];
+    lines.forEach((l) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(l.w, 0.04, l.d), lineMat);
+      m.position.set(l.x, 0.35, l.z);
+      g.add(m);
+    });
+
+    // Center circle
+    const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 4.95, 32), lineMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.35;
+    g.add(ring);
+
+    // Goalposts at North & South ends
+    const postMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.4, roughness: 0.3 });
+    [-fd / 2, fd / 2].forEach((gz) => {
+      [-2.8, 2.8].forEach((gx) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 8), postMat);
+        post.position.set(gx, 1.4, gz);
+        g.add(post);
+      });
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 5.7, 8), postMat);
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, 2.5, gz);
+      g.add(bar);
+    });
+  } else {
+    // Multi-sport court + open ground lawn
+    const court = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 0.06, 15),
+      new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.75 })
+    );
+    court.position.set(0, 0.34, -12);
+    court.receiveShadow = true;
+    g.add(court);
+
+    // Court white border & center line
+    [
+      { x: 0, z: -19.2, w: 23.2, d: 0.24 },
+      { x: 0, z: -4.8, w: 23.2, d: 0.24 },
+      { x: -11.6, z: -12, w: 0.24, d: 14.6 },
+      { x: 11.6, z: -12, w: 0.24, d: 14.6 },
+      { x: 0, z: -12, w: 0.24, d: 14.6 },
+    ].forEach((l) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(l.w, 0.03, l.d), lineMat);
+      m.position.set(l.x, 0.38, l.z);
+      g.add(m);
+    });
+
+    // Basketball hoops
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
+    [-12.2, 12.2].forEach((px) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 3.6, 8), poleMat);
+      pole.position.set(px, 2.1, -12);
+      g.add(pole);
+
+      const board = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 1.6), lineMat);
+      board.position.set(px + (px < 0 ? 0.45 : -0.45), 3.45, -12);
+      g.add(board);
+    });
+
+    // Open parade/assembly circle in southern half
+    const track = new THREE.Mesh(
+      new THREE.RingGeometry(11, 13.5, 40),
+      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 })
+    );
+    track.rotation.x = -Math.PI / 2;
+    track.position.set(0, 0.34, 12);
+    g.add(track);
+  }
+
+  // Shade trees along outer edges of the ground
+  const corners = [
+    [-w / 2 + 2.2, -d / 2 + 2.2],
+    [w / 2 - 2.2, -d / 2 + 2.2],
+    [-w / 2 + 2.2, d / 2 - 2.2],
+    [w / 2 - 2.2, d / 2 - 2.2],
+    [-w / 2 + 2.2, 0],
+    [w / 2 - 2.2, 0],
+  ];
+  corners.forEach(([tx, tz], i) => {
+    const t = createTree(1.0 + (i % 2) * 0.2, i % 2 === 0);
+    t.position.set(tx, 0.32, tz);
+    g.add(t);
+  });
+
+  return g;
+}
+
+function buildFrontGate(nightLights) {
+  const gate = new THREE.Group();
+  gate.position.set(-8, 0, 145.5);
+
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.3 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+
+  // Grand Flanking Gate Pillars
+  [-9.8, 9.8].forEach((px) => {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 6.2, 2.4), stoneMat);
+    pillar.position.set(px, 3.1, 0);
+    pillar.castShadow = true;
+    gate.add(pillar);
+
+    const band = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.55, 2.55), darkMat);
+    band.position.set(px, 5.7, 0);
+    gate.add(band);
+  });
+
+  // Wide Cantilevered Gatehouse Canopy
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(24, 0.7, 4.6), darkMat);
+  canopy.position.set(0, 6.45, 0);
+  canopy.castShadow = true;
+  gate.add(canopy);
+
+  const soffit = new THREE.Mesh(new THREE.BoxGeometry(23, 0.14, 4.0), woodMat);
+  soffit.position.set(0, 6.08, 0);
+  gate.add(soffit);
+
+  // Illuminated Front Sign Fascia
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(11, 0.9, 0.22),
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.45 })
+  );
+  sign.position.set(0, 6.55, 2.35);
+  gate.add(sign);
+
+  // Open Sliding Gate Wings
+  [-6.8, 6.8].forEach((gx) => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 0.18), metalMat);
+    wing.position.set(gx, 1.2, 0);
+    wing.castShadow = true;
+    gate.add(wing);
+  });
+
+  // Security Guard Cabin beside right pillar
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.9, 3.2), stoneMat);
+  cabin.position.set(12.8, 1.45, -1.6);
+  cabin.castShadow = true;
+  gate.add(cabin);
+
+  const cabinRoof = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.25, 3.8), darkMat);
+  cabinRoof.position.set(12.8, 3.0, -1.6);
+  gate.add(cabinRoof);
+
+  const cabinWindow = new THREE.Mesh(
+    new THREE.BoxGeometry(2.2, 1.1, 0.1),
+    new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.5 })
+  );
+  cabinWindow.position.set(12.8, 1.8, 0.02);
+  gate.add(cabinWindow);
+
+  // Night Gate Spotlights
+  const gateLight = new THREE.PointLight(0xbae6fd, 0, 28, 1.4);
+  gateLight.position.set(0, 5.8, 2.2);
+  gate.add(gateLight);
+  nightLights.push({ light: gateLight, bulb: null, maxIntensity: 10 });
+
+  return gate;
 }
 

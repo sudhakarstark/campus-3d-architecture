@@ -187,6 +187,39 @@ export function buildCampusStudents(scene, arch) {
       count: 4,
       speed: 1.7,
     },
+    // Approach Road sidewalks (Front Gate Z=150 up to Inner Entrance Z=66)
+    {
+      points: [
+        new THREE.Vector3(-15.2, 0.14, 150),
+        new THREE.Vector3(-15.2, 0.14, 66),
+        new THREE.Vector3(-0.8, 0.14, 66),
+        new THREE.Vector3(-0.8, 0.14, 150),
+      ],
+      count: 10,
+      speed: 2.35,
+    },
+    // West Ground perimeter jogging & field track
+    {
+      points: [
+        new THREE.Vector3(-58, 0.34, 78),
+        new THREE.Vector3(-22, 0.34, 78),
+        new THREE.Vector3(-22, 0.34, 136),
+        new THREE.Vector3(-58, 0.34, 136),
+      ],
+      count: 6,
+      speed: 2.6,
+    },
+    // East Ground track & multi-sport court loop
+    {
+      points: [
+        new THREE.Vector3(8, 0.34, 84),
+        new THREE.Vector3(56, 0.34, 84),
+        new THREE.Vector3(56, 0.34, 134),
+        new THREE.Vector3(8, 0.34, 134),
+      ],
+      count: 6,
+      speed: 2.2,
+    },
   ];
 
   outdoorRoutes.forEach((route) => {

@@ -262,6 +262,17 @@ export function buildCampusProfessors(scene, arch) {
       count: 2,
       speed: 1.5,
     },
+    // Walking from Front Gate up the Approach Road sidewalks
+    {
+      points: [
+        new THREE.Vector3(-14.6, 0.14, 148),
+        new THREE.Vector3(-14.6, 0.14, 66),
+        new THREE.Vector3(-1.4, 0.14, 66),
+        new THREE.Vector3(-1.4, 0.14, 148),
+      ],
+      count: 4,
+      speed: 1.7,
+    },
   ];
 
   outdoorRoutes.forEach((route) => {
@@ -342,3 +353,4 @@ export function buildCampusProfessors(scene, arch) {
     },
   };
 }
+

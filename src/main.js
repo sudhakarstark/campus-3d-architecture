@@ -23,16 +23,16 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdbeafe);
 scene.fog = new THREE.FogExp2(0xdbeafe, 0.0022);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 650);
-camera.position.set(78, 62, 108);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 850);
+camera.position.set(112, 86, 198);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.maxPolarAngle = Math.PI / 2 - 0.03;
 controls.minDistance = 12;
-controls.maxDistance = 240;
-controls.target.set(-4, 4, -4);
+controls.maxDistance = 380;
+controls.target.set(-4, 4, 42);
 
 // 3. Lighting Setup
 const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.95);
@@ -44,12 +44,14 @@ sunLight.castShadow = true;
 sunLight.shadow.mapSize.width = 2048;
 sunLight.shadow.mapSize.height = 2048;
 sunLight.shadow.camera.near = 10;
-sunLight.shadow.camera.far = 260;
-const d = 95;
+sunLight.shadow.camera.far = 360;
+const d = 145;
 sunLight.shadow.camera.left = -d;
 sunLight.shadow.camera.right = d;
 sunLight.shadow.camera.top = d;
 sunLight.shadow.camera.bottom = -d;
+sunLight.shadow.target.position.set(0, 0, 42);
+scene.add(sunLight.target);
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
 
@@ -84,12 +86,13 @@ const state = {
 
 // Camera Presets
 const CAMERA_PRESETS = {
-  overview: { pos: new THREE.Vector3(78, 62, 108), target: new THREE.Vector3(-4, 4, -4) },
+  overview: { pos: new THREE.Vector3(112, 86, 198), target: new THREE.Vector3(-4, 4, 42) },
   newBlock: { pos: new THREE.Vector3(24, 24, 68), target: new THREE.Vector3(-6, 7, 25) },
   mainBlock: { pos: new THREE.Vector3(24, 24, -6), target: new THREE.Vector3(-8, 6, -47) },
   flagPlaza: { pos: new THREE.Vector3(18, 16, 18), target: new THREE.Vector3(-8, 7, -8.5) },
-  entrance: { pos: new THREE.Vector3(-8, 14, 92), target: new THREE.Vector3(-8, 5, 38) },
-  topDown: { pos: new THREE.Vector3(-4, 152, 6), target: new THREE.Vector3(-4, 0, -4) },
+  grounds: { pos: new THREE.Vector3(64, 52, 168), target: new THREE.Vector3(-4, 2, 108) },
+  entrance: { pos: new THREE.Vector3(-8, 18, 188), target: new THREE.Vector3(-8, 5, 115) },
+  topDown: { pos: new THREE.Vector3(-4, 240, 48), target: new THREE.Vector3(-4, 0, 46) },
 };
 
 function flyTo(pos, target, duration = 900) {
