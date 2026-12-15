@@ -4,6 +4,7 @@ import { CATEGORY_COLORS, getAllRooms } from './data/campusData.js';
 import { buildCampusSite } from './scene/siteLandscape.js';
 import { buildCampusBuildings } from './scene/buildings.js';
 import { buildCampusStudents } from './scene/students.js';
+import { buildCampusProfessors } from './scene/professors.js';
 
 const container = document.getElementById('canvas-container');
 
@@ -56,10 +57,11 @@ const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
 rimLight.position.set(-75, 45, -75);
 scene.add(rimLight);
 
-// 4. Build Campus Site, Architecture & Animated Students
+// 4. Build Campus Site, Architecture, Students & Professors
 const site = buildCampusSite(scene);
 const arch = buildCampusBuildings(scene);
 const students = buildCampusStudents(scene, arch);
+const professors = buildCampusProfessors(scene, arch);
 const allRoomsList = getAllRooms();
 
 // 5. State Management
@@ -71,6 +73,7 @@ const state = {
   showLabels: true,
   autoOrbit: false,
   showStudents: true,
+  showProfessors: true,
   env: 'day',
   newFloorFilter: 'all',
   mainFloorFilter: 'all',
@@ -574,6 +577,12 @@ document.getElementById('btn-students').addEventListener('click', (e) => {
   e.currentTarget.classList.toggle('active', state.showStudents);
 });
 
+document.getElementById('btn-professors').addEventListener('click', (e) => {
+  state.showProfessors = !state.showProfessors;
+  professors.setVisible(state.showProfessors);
+  e.currentTarget.classList.toggle('active', state.showProfessors);
+});
+
 const explodeSlider = document.getElementById('explode-slider');
 const explodeVal = document.getElementById('explode-val');
 explodeSlider.addEventListener('input', () => {
@@ -608,9 +617,12 @@ function animate() {
     site.flagUniforms.uTime.value = elapsed;
   }
 
-  // Animate Campus Students (indoor & outdoor)
+  // Animate Campus Students & Professors (indoor & outdoor)
   if (state.showStudents) {
     students.update(elapsed, dt);
+  }
+  if (state.showProfessors) {
+    professors.update(elapsed, dt);
   }
 
   // Smooth Exploded Floors interpolation

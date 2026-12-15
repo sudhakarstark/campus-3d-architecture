@@ -666,6 +666,14 @@ function createRoomModule({
 function addInteriorProps(group, category, w, d) {
   const deskMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
   const seatMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+  const podiumMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 });
+  const boardFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+  const boardMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    emissive: 0xe0f2fe,
+    emissiveIntensity: 0.14,
+    roughness: 0.3,
+  });
   const screenMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     emissive: 0x0284c7,
@@ -673,18 +681,38 @@ function addInteriorProps(group, category, w, d) {
   });
 
   if (category === 'classroom' || category === 'hall') {
+    // Whiteboard / Smartboard on front wall (-Z)
+    const boardW = Math.min(w * 0.56, 3.6);
+    const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(boardW + 0.14, 1.05, 0.08), boardFrameMat);
+    boardFrame.position.set(0, 1.65, -d / 2 + 0.16);
+    group.add(boardFrame);
+
+    const board = new THREE.Mesh(new THREE.BoxGeometry(boardW, 0.92, 0.09), boardMat);
+    board.position.set(0, 1.65, -d / 2 + 0.17);
+    group.add(board);
+
+    // Teacher lectern at front
+    const lectern = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.82, 0.42), podiumMat);
+    lectern.position.set(-Math.min(1.0, w * 0.24), 0.48, -d / 2 + 0.85);
+    group.add(lectern);
+
     const cols = Math.max(1, Math.floor((w - 1.2) / 1.8));
     const rows = Math.max(1, Math.floor((d - 1.6) / 1.6));
     for (let r = 0; r < Math.min(rows, 4); r++) {
       for (let c = 0; c < Math.min(cols, 5); c++) {
         const px = ((c + 0.5) / Math.min(cols, 5) - 0.5) * (w - 1.4);
-        const pz = ((r + 0.5) / Math.min(rows, 4) - 0.5) * (d - 1.8);
+        const pz = ((r + 0.5) / Math.min(rows, 4) - 0.5) * (d - 1.8) + 0.3;
         const desk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.45), deskMat);
         desk.position.set(px, 0.3, pz);
         group.add(desk);
       }
     }
   } else if (category === 'lab') {
+    const boardW = Math.min(w * 0.48, 3.0);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(boardW, 0.85, 0.08), boardMat);
+    board.position.set(0, 1.6, -d / 2 + 0.17);
+    group.add(board);
+
     const rows = Math.max(1, Math.floor((d - 1.5) / 1.8));
     for (let r = 0; r < Math.min(rows, 4); r++) {
       const pz = ((r + 0.5) / Math.min(rows, 4) - 0.5) * (d - 1.8);
