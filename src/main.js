@@ -39,7 +39,7 @@ const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.95);
 scene.add(hemiLight);
 
 const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
-sunLight.position.set(70, 95, 65);
+sunLight.position.set(75, 115, 105);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.width = 2048;
 sunLight.shadow.mapSize.height = 2048;
@@ -50,7 +50,7 @@ sunLight.shadow.camera.left = -d;
 sunLight.shadow.camera.right = d;
 sunLight.shadow.camera.top = d;
 sunLight.shadow.camera.bottom = -d;
-sunLight.shadow.target.position.set(0, 0, 42);
+sunLight.target.position.set(0, 0, 42);
 scene.add(sunLight.target);
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
